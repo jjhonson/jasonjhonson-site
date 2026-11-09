@@ -435,3 +435,16 @@
   .post-meta { font-size: 9px; }
   .writing-count { font-size: 9px; }
 }
+/* Keep navigation visible as the page scrolls. Anchor offsets leave section titles unobscured. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+html { scroll-padding-top: 104px; }
+@media (max-width: 850px) {
+  html { scroll-padding-top: 92px; }
+}
+@media (max-width: 610px) {
+  html { scroll-padding-top: 84px; }
+}
