@@ -205,4 +205,35 @@
 </section>
 </main>
 <footer class="site-footer"><div class="shell footer-inner"><span>© <span id="year">2026</span> Jason Jhonson</span><a href="#top">Back to top ↑</a></div></footer>
+
+<!-- Cloudflare Web Analytics. Use ?analytics=off (or ?analytics=on) to opt a browser out (or back in). -->
+<script>
+(() => {
+  const optOutKey = 'jasonjhonson.analytics.optOut';
+  const url = new URL(window.location.href);
+  const selection = url.searchParams.get('analytics');
+  if (selection === 'off' || selection === 'on') {
+    try {
+      localStorage.setItem(optOutKey, selection === 'off' ? '1' : '0');
+    } catch {
+      // Browsers can deny storage access; do not interfere with the site.
+    }
+    url.searchParams.delete('analytics');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+
+  try {
+    if (localStorage.getItem(optOutKey) === '1') return;
+  } catch {
+    // Without storage, analytics remains enabled by default.
+  }
+
+  const beacon = document.createElement('script');
+  beacon.type = 'module';
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.setAttribute('data-cf-beacon', '{"token":"18b0c5e49a374e33a33129cb04a8596a"}');
+  document.head.appendChild(beacon);
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
 </body></html>
