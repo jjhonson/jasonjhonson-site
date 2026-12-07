@@ -12,7 +12,14 @@
 .hero h1{font-size:clamp(94px,13.3vw,198px);line-height:.90;font-weight:760;letter-spacing:-.046em;max-width:1250px}
 .hero .eyebrow{margin-bottom:53px}
 .v2-hero-copy{display:grid;grid-template-columns:1.08fr .82fr;gap:8%;margin:71px 0 0;align-items:start}
-.hero-lede{font-size:clamp(23px,2.05vw,31px);letter-spacing:-.025em;line-height:1.42;max-width:760px}
+.hero-lede {
+  font-size: clamp(23px, 2.05vw, 31px);
+  letter-spacing: -.025em;
+  line-height: 1.42;
+  max-width: 760px;
+  color: var(--orange-ink);
+  text-wrap: balance;
+}
 .hero-context{font-size:18px;line-height:1.7;color:var(--muted);margin:3px 0 0;max-width:510px}
 .section-heading h2{letter-spacing:-.046em;line-height:.99}
 .chapter h3,.current-item h3,.writing-feature h3,.contact-section h2{letter-spacing:-.038em}
