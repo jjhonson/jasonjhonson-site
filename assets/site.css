@@ -451,10 +451,28 @@ html { scroll-padding-top: 104px; }
 
 /* Handwritten hero annotation: keep the arrow and lettering apart. */
 .hero-name{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:clamp(20px,3vw,46px);align-items:end}
-.name-annotation{display:grid;grid-template-columns:clamp(42px,6vw,84px) minmax(0,1fr);gap:4px;align-items:end;width:min(100%,430px);margin:0 0 clamp(25px,3vw,48px);justify-self:start;color:var(--orange)}
-.name-annotation img{display:block;width:100%;height:auto;align-self:start}
+.name-annotation {
+  --arrow-width: clamp(42px, 6vw, 84px);
+  /* The tail starts at y=5 in a 90-by-70 arrow. */
+  --tail-from-bottom: calc(var(--arrow-width) * 65 / 90);
+  display: grid;
+  grid-template-columns: var(--arrow-width) minmax(0, 1fr);
+  gap: 4px;
+  align-items: end;
+  width: min(100%, 430px);
+  margin: 0 0 clamp(25px, 3vw, 48px);
+  justify-self: start;
+  color: var(--orange);
+}
+.name-annotation img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* At the left edge, the gap between the slanted lines is 66% down the artwork. */
+  transform: translateY(calc(34% + 8px - var(--tail-from-bottom)));
+}
 .name-annotation svg{display:block;width:100%;height:auto;overflow:visible;margin-bottom:-8px}
 .hero .v2-hero-copy{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:6%;margin-bottom:0}
 .hero .hero-context{max-width:740px;color:var(--ink)}
-@media(max-width:850px){.hero-name{display:block}.name-annotation{margin:12px 0 0 auto;width:min(100%,350px);grid-template-columns:58px minmax(0,1fr)}.name-annotation svg{transform:scaleY(-1);align-self:start;margin:0}.hero .v2-hero-copy{grid-template-columns:1fr;gap:21px}}
-@media(max-width:610px){.hero h1{font-size:clamp(58px,15vw,95px)}.name-annotation{width:min(100%,290px);grid-template-columns:43px minmax(0,1fr);margin-top:9px}.hero .v2-hero-copy{gap:14px}}
+@media(max-width:850px){.hero-name{display:block}.name-annotation{--arrow-width:58px;margin:12px 0 0 auto;width:min(100%,350px)}.name-annotation img{align-self:start;transform:translateY(calc(var(--tail-from-bottom) - 66%))}.name-annotation svg{transform:scaleY(-1);align-self:start;margin:0}.hero .v2-hero-copy{grid-template-columns:1fr;gap:21px}}
+@media(max-width:610px){.hero h1{font-size:clamp(58px,15vw,95px)}.name-annotation{--arrow-width:43px;width:min(100%,290px);margin-top:9px}.hero .v2-hero-copy{gap:14px}}
