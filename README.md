@@ -21,7 +21,7 @@ Built for people who want to understand Jason's experience and point of view, in
 
 The homepage has four main sections: **Experience**, **Focus**, **Writing**, and **Contact**. Experience gives the career through-line; Focus connects current executive/advisory work and software building; Writing features the latest Notes article plus four recent posts; Contact makes it easy to start a conversation.
 
-The [My Toolkit](/toolkit/) page maps seven workflows and connects each tool to a job and an outcome. Its public editorial data lives in `scripts/toolkit/content.py`, its layout and station map in `scripts/toolkit/page.html` and `build.py`. After an approved edit, run `python3 scripts/toolkit/build.py` and include the generated `toolkit/index.html` in the same pull request. Verify both map views, the directory and the published URL.
+The [My Toolkit](/toolkit/) page maps six workflows and a continuous improvement loop and connects each tool to a job and an outcome. Tool entries and workflows live in `scripts/toolkit/content.py` and `model.py`. The template, map renderer, stylesheet and controls are in the same directory. After an approved edit, run `python3 scripts/toolkit/build.py` and include the generated `toolkit/index.html` in the same pull request. Verify both map views, the directory and the published URL.
 
 Keep the voice personal and direct. The goal is to demonstrate judgment and curiosity, not turn the page into a longer CV or a sales brochure.
 
