@@ -91,11 +91,11 @@ def entries(items):
 bench=[
  ('Claude Cowork','Active trial','claude','','The shared-document handoff worked in two manually initiated runs. The next test is whether scheduled assignments complete without me and whether the next batch reflects my feedback.'),
  ('Clay','Next experiment','','Cl','I’ll give Clay a small sample of companies and compare its results with my existing prospecting workflow. I care about verified contacts, false matches, useful new leads and credits spent.'),
- ('Gemini and NotebookLM','To explore','google-gemini','','I’d like to see how much editing a visual draft needs in Gemini and whether I can trace each claim in a NotebookLM meeting brief back to its source.'),
+ ('Gemini and NotebookLM','To explore','google-gemini','','I already pay for Gemini. My next test is to see how much editing a visual draft needs and whether I can trace each claim in a NotebookLM meeting brief back to its source.'),
  ('Vercel','To explore','','V','I’d consider hosting if Relationship Agent needs to run beyond my personal environment. Its AI SDK is a separate question. I’d test it against a specific product need.'),
  ('Comet and Grok','To explore','','','I’d time Comet on a repetitive browser task. For Grok I’d start with a lead from X and check whether a primary source supports it.')]
 past=[
- ('GitHub Copilot','Routine review replaced','github-copilot','','Review used up credits quickly. ChatGPT handled that job comparably on a subscription I already had, so I moved routine reviews there.'),
+ ('GitHub Copilot','Routine review replaced','github-copilot','','I pay $10 a month for Copilot Pro. Routine reviews used up credits quickly, so I moved them to ChatGPT. I’m checking what else I use Copilot for before I decide whether to renew.'),
  ('Wispr Flow','Paid plan canceled','','W','I canceled the paid subscription in November. That was a billing decision. I’m leaving the question of occasional dictation use open.'),
  ('n8n','Deferred','n8n','','A shared document has handled my first cross-platform handoff. I’ll revisit a separate automation tool when I can name a recurring job the current setup cannot handle.'),
  ('Claude Duet','Deferred','claude','','I already have one coordinating assistant. I’d want a distinct responsibility for a second one before adding it.')]
