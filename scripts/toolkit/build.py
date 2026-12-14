@@ -1,110 +1,154 @@
 from pathlib import Path
-from html import escape as esc
-import json
-from content import tools,groups,routes,updated
-root=Path(__file__).parent
-site = root.parents[1]
-def defs():
- return (root / 'marks.svg').read_text().strip()
-def logo(mark,fallback=''):
- if not mark:return '<span class="monogram" aria-hidden="true">'+esc(fallback)+'</span>'
- return f'<svg class="logo" aria-hidden="true" viewBox="0 0 72 72"><use href="#brand-{mark}"/></svg>'
-def tool_logo(key):
- t=tools[key];return logo(t.mark,{'ra':'ra','api':'{ }'}.get(key,''))
-paths={
-'A':['M190 74 H208 L232 50 H432 L456 74 H937','M208 74 L232 98 H432 L456 74'],
-'B':['M190 150 H245 L278 183 L311 150 H937'],
-'C':['M190 215 H246 L278 183 L310 215 H937','M398 235 H462 L482 215'],
-'D':['M190 284 H323 L390 351 L457 284 H661 L695 318 L729 284 H937','M494 284 L517 261 H589 L612 284'],
-'E':['M190 351 H662 L695 318 L728 351 H937','M662 351 H728'],
-'F':['M190 414 H327 L390 351 L453 414 H937'],
-'G':['M190 477 H258 L272 463 H402 L416 477 H937']}
-# x/y on a track, label origin, action at this stop. Transfer stations have a common plate.
-stops=[
- ('cowork','A',289,50,240,37,'Research prospects'),('docs','A',399,50,373,37,'Deliver findings'),
- ('emmit','A',324,98,269,118,'Search independently'),('emmit','A',564,74,526,57,'Check both batches'),
- ('gran','BC',278,183,278,183,'Meeting record'),('ra','B',448,150,404,135,'Recall context'),('sh','B',696,150,647,135,'Send a note'),
- ('emmit','C',536,215,493,198,'Prepare and follow up'),('gmail','C',402,235,344,248,'Email thread'),('todo','C',688,215,649,199,'Track the promise'),
- ('chat','DEF',390,351,390,351,'Think, design, write'),('codex','D',491,284,463,305,'Build and test'),
- ('cc','D',557,261,514,245,'Independent review'),('codex','D',614,284,573,306,'Check findings'),
- ('github','DE',695,318,695,318,'Engineering record'),('ghost','E',774,351,745,372,'Publish'),
- ('docs','G',337,463,288,449,'Try a handoff')]
-names={'emmit':'ChatGPT dot (Emmit)','cowork':'Claude Cowork','ra':'Relationship Agent'}
-h=lambda s:esc(s,quote=True)
-def text(x,y,s,cls,anchor='start'):
- return f'<text x="{x}" y="{y}" text-anchor="{anchor}" class="{cls}">{h(s)}</text>'
-def mark_svg(mark,x,y,w):
- return f'<use href="#brand-{mark}" x="{x}" y="{y}" width="{w}" height="{w}"/>' if mark else ''
-def route_map():
- s=['<svg class="atlas" viewBox="0 0 1230 515" xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="map-title map-desc"><title id="map-title">The Working Underground</title><desc id="map-desc">Seven journeys read left to right. Granola joins relationships and commitments. ChatGPT joins product, publishing and strategy. GitHub joins product and publishing. Diamonds are decisions I make.</desc>']
- for x,label in [(10,'WORKFLOW'),(190,'TOOLS & HANDOFFS'),(813,'MY DECISION'),(950,'BUSINESS OUTCOME')]:s.append(text(x,14,label,'microhead'))
- s.append('<path d="M10 22H1216" stroke="#d7d7cc"/>')
- for r in routes:
-  k,y=r.key,r.y
-  s.append(f'<g data-routes="{k}"><g fill="none" stroke="{r.color}" stroke-width="5.7" stroke-linejoin="round" stroke-linecap="round">')
-  for i,p in enumerate(paths[k]):
-   dashed=' stroke-dasharray="5 5"' if k=='D' and i==1 else ''
-   s.append(f'<path d="{p}"{dashed}/>')
-  s.append(f'</g><rect x="10" y="{y-10}" width="20" height="20" rx="4" fill="{r.color}"/>')
-  s.append(text(20,y+4,k,'letter','middle')+text(38,y+5,r.short,'rtitle'))
-  s.append(f'<path d="M190 {y-4}v8" stroke="{r.color}" stroke-width="4"/><path d="M853 {y-6}l6 6 -6 6 -6 -6Z" fill="#22251e"/>')
-  s.append(text(853,y-13,r.decision,'decision','middle'))
-  s.append(f'<a href="#line-{k}" aria-label="{h(r.goal)}. Read {h(r.title)}."><rect x="932" y="{y-5}" width="10" height="10" rx="1" fill="#fbfaf4" stroke="{r.color}" stroke-width="3.5"/>'+text(952,y+5,r.goal,'goal')+'</a>')
-  if k=='A':
-   s.append('<a href="#line-A" aria-label="Career Strategy: rank opportunities"><circle cx="705" cy="74" r="4.7" class="point"/>'+text(705,99,'Career Strategy · rank','stage','middle')+'</a>')
-  if k=='F':s.append(text(578,401,'Challenge the assumptions','hint','middle'))
-  if k=='G':s.append(text(620,465,'Record what changed','hint','middle'))
-  s.append('</g>')
- for i,(key,rs,x,y,lx,ly,action) in enumerate(stops):
-  t=tools[key];name=names.get(key,t.title)
-  label={('emmit','Search independently'):'Emmit · research',('emmit','Check both batches'):'Emmit · reconcile',('emmit','Prepare and follow up'):'Emmit · prepare',('codex','Build and test'):'Codex · build',('codex','Check findings'):'Codex · verify'}.get((key,action),name)
-  shared=len(rs)>1
-  s.append(f'<a href="#tool-{key}" data-station="{i}" data-routes="{" ".join(rs)}" class="station" aria-label="{h(name)}, {h(action)}"><title>{h(name)} · {h(action)}</title><circle cx="{x}" cy="{y}" r="13" class="hit"/>')
-  if shared:
-   w={'gran':92,'chat':102,'github':89}[key]
-   s.append(f'<rect x="{x-w/2}" y="{y-12}" width="{w}" height="24" rx="12" class="plate"/>')
-   s.append(mark_svg(t.mark,x-w/2+8,y-8,16)+text(x-w/2+29,y+5,name,'hubname'))
-  else:
-   s.append(f'<circle cx="{x}" cy="{y}" r="4.7" class="point"/>')
-   s.append(mark_svg(t.mark,lx,ly-12,15)+text(lx+19 if t.mark else lx,ly,label,'stationname'))
-  s.append('</a>')
- s.append('</svg>')
- return ''.join(s)
-def badge(r):
- return f'<span class="badge" style="--route:{r.color}">{r.key}</span>'
-def route_list():
- return ''.join(f'<article class="journey" style="--route:{r.color}" id="line-{r.key}"><div>{badge(r)}<h3>{r.title}</h3></div><p>{r.narrative}</p><small>{r.goal}</small></article>' for r in routes)
-def pocket():
- return ''.join(f'<article class="strip" style="--route:{r.color}" data-routes="{r.key}"><h3>{badge(r)}{r.title}</h3><strong>{r.goal}</strong><p>{r.pocket}</p><p class="call">◆ &nbsp;My decision · {r.decision}</p><div class="strip-tools">'+''.join(f'<a href="#tool-{k}">{tool_logo(k)}{h(names.get(k,tools[k].title))}</a>' for k in r.tools if k not in ['supa','codespaces'])+f'</div><a class="plain" href="#line-{r.key}">Read this workflow</a></article>' for r in routes)
+from html import escape
+import json,textwrap
+from model import routes, stops
+root=Path(__file__).resolve().parent
+site=root.parents[1]
+from content import groups, tools
+h=lambda x:escape(str(x),quote=True)
+def icon(mark,alt=''):
+    if mark: return f'<svg class="tool-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#brand-{mark}"/></svg>'
+    return f'<span class="initial" aria-hidden="true">{h(alt)}</span>'
 def directory():
- out=[]
- for category,ids in groups:
-  out.append(f'<section class="directory-group"><h3>{category}</h3>')
-  for k in ids:
-   t=tools[k]
-   linked=' '.join(f'<a href="#line-{r.key}">{r.title}</a>' for r in routes if k in r.tools)
-   out.append(f'<details class="entry" id="tool-{k}"><summary>{tool_logo(k)}<span class="identity"><b>{h(t.title)}</b><span>{h(t.role)}</span></span><span class="status">{h(t.state)}</span><span class="bill">{h(t.bill)}</span><span class="plus" aria-hidden="true"></span></summary><div class="entry-body"><p>{h(t.use)}</p><div class="entry-links">{linked}<a href="{h(t.url)}">{"Build Notes" if k=="ra" else "Product website"} ↗</a></div></div></details>')
-  out.append('</section>')
- return ''.join(out)
-def entries(items):
- return ''.join(f'<article class="mini"><div class="miniicon">{logo(mark,alt)}</div><div><small>{state}</small><h3>{title}</h3><p>{copy}</p></div></article>' for title,state,mark,alt,copy in items)
+    out=[]
+    for name,keys in groups:
+        entries=[]
+        for k in keys.split():
+            t=tools[k]
+            cross=[f'<a href="#workflow-{r.key}">{h(r.name)}</a>' for r in routes if k in r.members.split()]
+            if k=='aios':cross.append('<a href="#bench">Evaluation workbench</a>')
+            if t.url:cross.append(f'<a href="{h(t.url)}">{"Build Notes" if k=="ra" else "Website"} ↗</a>')
+            initials={'cal':'31','api':'{ }','ra':'RA','tracker':'▤'}.get(k,'•')
+            entries.append(f'<details id="tool-{k}" class="tool-entry"><summary>{icon(t.mark,initials)}<span class="tool-name"><b>{h(t.title)}</b><span>{h(t.role)}</span></span><span class="state">{h(t.state)}</span><span class="price">{h(t.bill)}</span><span class="expand" aria-hidden="true">+</span></summary><div class="tool-body"><p>{h(t.use)}</p><div class="links">{"".join(cross)}</div></div></details>')
+        out.append(f'<section class="tool-group"><h3>{h(name)}</h3>{"".join(entries)}</section>')
+    return ''.join(out)
+def label(x,y,v,cl='',align='middle'):
+    return f'<text x="{x}" y="{y}" text-anchor="{align}" class="{cl}">{h(v)}</text>'
+def mark(m,x,y,size=18):
+    return f'<use href="#brand-{m}" x="{x}" y="{y}" width="{size}" height="{size}" aria-hidden="true"/>' if m else ''
+def track(d,cls='track'):
+    return f'<path class="{cls}" d="{d}"/>'
+ys=[155,322,478,655,834,1008]
+post=['Personal outreach','Superhuman','Todoist / Calendar','Approved release','Ghost / LinkedIn','Test or act']
+lines={
+'A':['M212 155H235L267 123H512L544 155H851','M235 155L270 190H511L546 155'],
+'B':['M212 322H851','M328 322L360 354V384'],
+'C':['M212 478H851','M360 416V446L392 478'],
+'D':['M212 655H851','M464 655L511 608H617L664 655','M745 655L778 688V733'],
+'E':['M212 834H851','M778 764V807L805 834'],
+'F':['M212 1008H851']}
+# Captions use the same product marks and directory entries in both views.
+outcome_tools = {
+    'B': [('sh','Superhuman',0)],
+    'C': [('todo','Todoist',0),('cal','Calendar',83)],
+    'E': [('ghost','Ghost',0),('li','LinkedIn',74)]
+}
+def outcome_caption(route,y,fallback):
+    if route not in outcome_tools:
+        return label(1025,y,fallback,'after','start')
+    parts=[]
+    for key,name,offset in outcome_tools[route]:
+        x=1025+offset
+        parts.append(f'<a href="#tool-{key}" aria-label="{name} directory entry">'+mark(tools[key].mark,x,y-14,17)+label(x+20,y,name,'after','start')+'</a>')
+    return ''.join(parts)
+def pocket_action(r):
+    result=h(r.after)
+    for key,name,_ in outcome_tools.get(r.key,[]):
+        result=result.replace(name,f'<a class="inline-product" href="#tool-{key}">{icon(tools[key].mark)}{name}</a>')
+    return result
+def stop_target(st):
+    return '#tool-'+st.tool if st.tool else '#workflow-'+st.route
+
+def station(st):
+    x,y=st.x,st.y
+    if st.side=='shared':
+        w=174 if st.key=='de' else 154
+        shape=f'<rect x="{x-w/2}" y="{y-15}" width="{w}" height="30" rx="15" class="recordbody"/>'+mark(st.mark,x-w/2+9,y-9,18)+label(x+9,y+5,st.label,'recordlabel')
+    else:
+        if st.kind=='agent': shape=f'<circle cx="{x}" cy="{y}" r="9" class="agent-dot"/>'
+        elif st.kind=='record':shape=f'<rect x="{x-16}" y="{y-8}" width="32" height="16" rx="8" class="recordbody"/>'
+        elif st.kind=='human':shape=f'<path d="M{x} {y-10}l10 10-10 10-10-10z" class="gate"/>'
+        else: shape=f'<rect x="{x-7}" y="{y-7}" width="14" height="14" rx="2" class="app-dot"/>'
+        first=y-32 if st.side=='above' else y+30
+        tx=x+9 if st.mark else x
+        titlewidth=len(st.label)*7.65
+        shape+=mark(st.mark,tx-titlewidth/2-20,first-14,16)+label(tx,first,st.label,'stopname')+label(x,first+19,st.action,'action')
+    target=stop_target(st)
+    return f'<a href="{target}" class="station-hit" data-stop="{st.key}" data-routes="{" ".join(st.route)}" aria-label="{h(st.label+" · "+st.action)}"><title>{h(st.label+" · "+st.action)}</title><rect x="{x-72}" y="{y-(52 if st.side=="above" else 18)}" width="144" height="{38 if st.side=="shared" else 73}" rx="7" class="hitbox"/>{shape}</a>'
+def map_svg():
+    out=['<svg id="diagram" viewBox="0 0 1240 1100" xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="svg-title svg-desc"><title id="svg-title">The Working Underground</title><desc id="svg-desc">Six colored routes travel from left to right through my decision column to the outcome. Granola notes and GitHub change records serve two routes each. A gold circuit represents continuous evaluation across the network.</desc>',
+    '<rect x="15" y="21" width="1210" height="1060" rx="23" class="circuit"/><path d="m1198 15 10 6-10 6z M51 1075l-10 6 10 6z" fill="#a17b2e"/>',
+    '<a href="#bench" class="circuit-link"><rect x="48" y="5" width="356" height="30" fill="#fbfaf4"/>'+label(58,26,'AI OPERATING SYSTEM  /  CONTINUOUS IMPROVEMENT','goldlabel','start')+'</a>',
+    label(45,69,'WORKFLOW','axis','start'),label(218,69,'WORK AND EVIDENCE','axis','start'),label(865,69,'MY DECISION','axis','middle'),label(1025,69,'BUSINESS OUTCOME','axis','start'),
+    '<path d="M865 84V1050" class="gate-spine"/>']
+    for i,(r,y) in enumerate(zip(routes,ys)):
+        if i:out.append(f'<line x1="38" x2="1202" y1="{[0,248,399,547,748,917][i]}" y2="{[0,248,399,547,748,917][i]}" class="gridline"/>')
+        out.append(f'<g data-routes="{r.key}" style="--line:{r.color}">')
+        for d in lines[r.key]:out.append(track(d))
+        out.append(track(f'M879 {y}H1003','posttrack')+f'<path d="M997 {y-6}l10 6-10 6z" fill="{r.color}"/>')
+        out.append(f'<a href="#workflow-{r.key}" class="route-title"><rect x="44" y="{y-44}" width="28" height="25" rx="4" fill="{r.color}"/>'+label(58,y-26,r.key,'routeletter')+''.join(label(44,y+3+23*j,w,'routename','start') for j,w in enumerate(textwrap.wrap(r.name,15)))+'</a>')
+        out.append(f'<a href="#workflow-{r.key}" class="gate-link" aria-label="{h(r.name+" decision: "+r.decision)}"><path d="M865 {y-11}l11 11-11 11-11-11z" class="gate"/>')
+        for j,w in enumerate(textwrap.wrap(r.decision,15)):out.append(label(879,y+25+j*18,w,'decision','start'))
+        out.append('</a>')
+        words=textwrap.wrap(r.outcome,19,break_on_hyphens=False)
+        top=y+4-(len(words)-1)*11
+        for j,w in enumerate(words):out.append(label(1025,top+j*23,w,'outcome','start'))
+        out.append(outcome_caption(r.key,top+len(words)*23,post[i])+'</g>')
+    out.append('<g data-routes="A">'+label(44,214,'Employer & investor','action','start')+label(44,230,'sources','action','start')+'</g>')
+    for s in stops:
+        r=next(r for r in routes if r.key==s.route[0])
+        out.append(f'<g style="--line:{r.color}">{station(s)}</g>')
+    out.append('</svg>')
+    return ''.join(out)
+def badge(r):return f'<span class="letter" style="background:{r.color}">{r.key}</span>'
+def workflow(r):
+    return f'<article id="workflow-{r.key}" class="workflow" style="--line:{r.color}"><div class="workflow-title">{badge(r)}<h3>{h(r.name)}</h3></div><p>{h(r.lead)}</p><p>{h(r.handoff)}</p><div class="take"><b>What I’ve learned</b><p>{h(r.lesson)}</p></div></article>'
+def pocket(r):
+    methods={
+        'A':'Claude and my ChatGPT dot (Emmit) research independently. Claude delivers to Google Docs. Emmit verifies the evidence. ChatGPT compares the results with active prospects in my Opportunity Tracker and suggests priorities. I choose whom to approach.',
+        'B':'I read the correspondence and select meeting notes. Relationship Agent surfaces details and possible follow-ups. I weigh whether a note or introduction would be useful and choose what to share.',
+        'C':'My ChatGPT dot (Emmit) watches Gmail and Calendar, prepares meeting briefs and checks Granola notes for promises. I confirm the action and timing.',
+        'D':'I define the behavior. Codex builds and tests. Claude Code reviews independently, Codex verifies the findings and GitHub holds the evidence.',
+        'E':'I develop the argument with ChatGPT, edit in Ulysses and create each post’s image with Google Gemini. For Build Notes, I check the draft against the pull request.',
+        'F':'I review buyer notes and research. ChatGPT proposes competing explanations and challenges my assumptions. I choose which test or action to take.'}
+    buttons=''.join(
+        f'<a class="pstop" data-stop="{s.key}" href="{stop_target(s)}"><i aria-hidden="true" class="pmark {s.kind}"></i>{h(s.label)} · {h(s.action)}</a>'
+        for s in stops if r.key in s.route
+    )
+    return f'<article class="pocketcard" data-routes="{r.key}" style="--line:{r.color}"><div class="workflow-title">{badge(r)}<h3>{h(r.name)}</h3></div><p>{methods[r.key]}</p><div class="pocket-stops">{buttons}</div><div class="p-final"><span>My decision</span><b>{r.decision}</b><span>Outcome</span><b>{r.outcome}</b></div><p>{pocket_action(r)}.</p></article>'
 bench=[
- ('Claude Cowork','Active trial','claude','','The shared-document handoff worked in two manually initiated runs. The next test is whether scheduled assignments complete without me and whether the next batch reflects my feedback.'),
- ('Clay','Next experiment','','Cl','I’ll give Clay a small sample of companies and compare its results with my existing prospecting workflow. I care about verified contacts, false matches, useful new leads and credits spent.'),
- ('Gemini and NotebookLM','To explore','google-gemini','','I’d like to see how much editing a visual draft needs in Gemini and whether I can trace each claim in a NotebookLM meeting brief back to its source.'),
- ('Vercel','To explore','','V','I’d consider hosting if Relationship Agent needs to run beyond my personal environment. Its AI SDK is a separate question. I’d test it against a specific product need.'),
- ('Comet and Grok','To explore','','','I’d time Comet on a repetitive browser task. For Grok I’d start with a lead from X and check whether a primary source supports it.')]
+('Established','Claude Code','Independent engineering assurance','The full audit and a later GitHub review both produced findings that the project could check. A manual run of the weekly routine also worked. December 18 is the first test of unattended execution.','cc'),
+('Active trial','Google Gemini','Independent design critique','Gemini creates the images for my posts. I’m testing a second use for it as a design collaborator. For this page, it suggested aligning all six decisions. I kept that idea and revised how it depicted engineering review.','gem'),
+('Active trial','GitHub Copilot','Extra implementation capacity','Routine review consumed credits quickly. I gave Copilot one bounded implementation task to assess useful output, rework and cost. I’ll decide whether to keep Pro before its December renewal.','copilot'),
+('Pilot','Claude Cowork','Unattended research delivery','Two manually started baseline runs reached the shared document. Emmit independently retrieved and processed them. The next test is whether the configured assignments complete without me on December 16 and 17.','cowork'),
+('Occasional use','Perplexity','Another route to primary sources','I already have annual access. I’m looking for questions where a second discovery tool yields useful evidence I would otherwise miss.','perp'),
+('Queued','NotebookLM and Clay','Source-grounded briefs and prospect enrichment','NotebookLM has a separate question to answer about tracing a brief to its sources. For Clay, I’ll compare verified contacts, false matches and credits spent on a small sample.','')]
 past=[
- ('GitHub Copilot','Routine review replaced','github-copilot','','Review used up credits quickly. ChatGPT handled that job comparably on a subscription I already had, so I moved routine reviews there.'),
- ('Wispr Flow','Paid plan canceled','','W','I canceled the paid subscription in November. That was a billing decision. I’m leaving the question of occasional dictation use open.'),
- ('n8n','Deferred','n8n','','A shared document has handled my first cross-platform handoff. I’ll revisit a separate automation tool when I can name a recurring job the current setup cannot handle.'),
- ('Claude Duet','Deferred','claude','','I already have one coordinating assistant. I’d want a distinct responsibility for a second one before adding it.')]
-template=(root/'page.html').read_text()
-state={str(i):dict(name=names.get(k,tools[k].title),action=act,key=k,routes=rs,use=tools[k].use) for i,(k,rs,x,y,lx,ly,act) in enumerate(stops)}
-values={'DEFS':defs(),'MAP':route_map(),'POCKET':pocket(),'OPTIONS':''.join(f'<option value="{r.key}">{r.key} · {r.title}</option>' for r in routes),'JOURNEYS':route_list(),'DIRECTORY':directory(),'BENCH':entries(bench),'PAST':entries(past),'STATIONS':json.dumps(state,ensure_ascii=False),'ROUTES':json.dumps({r.key:{'title':r.title,'goal':r.goal,'decision':r.decision} for r in routes},ensure_ascii=False)}
-values['UPDATED'] = updated.isoformat()
-values['DATE_LABEL'] = f'{updated:%B} {updated.day}, {updated.year}'
-values['ANALYTICS'] = (site/'index.html').read_text().split('<!-- Cloudflare Web Analytics.', 1)[1].split('<script>',1)[1].split('</script>',1)[0].strip()
-for key,val in values.items():template=template.replace('@@'+key+'@@',val)
-assert '@@' not in template
-(site/'toolkit'/'index.html').write_text(template)
+ ('GitHub Copilot','Routine PR review scaled back','Review used much of the allowance. Keeping a separate reviewer still made sense, and Claude Code now has that responsibility. The reserve implementation trial is a separate decision.'),
+ ('Wispr Flow','Paid plan canceled','I canceled the paid plan in November. Occasional dictation is still an option.'),
+ ('n8n and Claude Duet','Deferred','A shared document handled the first cross-platform handoff. A new automation layer or another coordinator would need a specific job the current setup struggles to do.'),
+ ('Vercel, Comet and Grok','Possible future tests','I’ll revisit hosting if Relationship Agent outgrows its personal environment. Browser automation and leads from X each need a real assignment and evidence of value.')]
+def tiles():
+    cards=[]
+    for state,name,job,copy,tool in bench:
+        trial='trial' if state in ('Active trial','Pilot') else ''
+        link=f'<a href="#tool-{tool}">Directory entry ↗</a>' if tool else ''
+        cards.append(f'<article class="bench-item"><small class="tag {trial}">{h(state)}</small><h3>{h(name)}</h3><b>{h(job)}</b><p>{h(copy)}</p>{link}</article>')
+    return ''.join(cards)
+def render():
+    home=(site/'index.html').read_text()
+    analytics='<script>'+home.split('<!-- Cloudflare Web Analytics.',1)[1].split('<script>',1)[1].split('</script>',1)[0]+'</script>'
+    css=(root/'page.css').read_text()
+    html=(root/'page.html').read_text()
+    tmap={
+      'CSS':css,'DEFS':(root/'marks.svg').read_text().replace('</svg>', (root/'calendar.svg').read_text()+'</svg>',1),'ANALYTICS':analytics,'MAP':map_svg(),
+      'CHIPS':''.join(f'<button type="button" class="chip" data-pick="{r.key}" style="--line:{r.color}" aria-pressed="false"><i>{r.key}</i>{h(r.name)}</button>' for r in routes),
+      'POCKET':''.join(pocket(r) for r in routes),'WORKFLOWS':''.join(workflow(r) for r in routes),'DIRECTORY':directory(),
+      'BENCH':tiles(),'HISTORY':''.join(f'<article><small>{h(status)}</small><h3>{h(name)}</h3><p>{h(copy)}</p></article>' for name,status,copy in past),
+      'STOPS':json.dumps({s.key:[s.label,s.action,s.detail,stop_target(s),s.route] for s in stops},ensure_ascii=False),
+      'ROUTES':json.dumps({r.key:[r.name,r.decision,r.outcome] for r in routes},ensure_ascii=False),
+      'JS':(root/'page.js').read_text()}
+    for k,v in tmap.items():html=html.replace('@@'+k+'@@',v)
+    assert '@@' not in html
+    (site/'toolkit/index.html').write_text(html)
+if __name__=='__main__':render()
