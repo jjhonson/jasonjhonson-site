@@ -13,3 +13,8 @@
   to = "https://notes.jasonjhonson.com/rss/"
   status = 200
 
+
+[[headers]]
+  for = "/scripts/toolkit/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
