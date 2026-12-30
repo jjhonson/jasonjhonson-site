@@ -18,7 +18,7 @@ def directory():
             cross=[f'<a href="#workflow-{r.key}">{h(r.name)}</a>' for r in routes if k in r.members.split()]
             if k=='aios':cross.append('<a href="#bench">Evaluation workbench</a>')
             if t.url:cross.append(f'<a href="{h(t.url)}">{"Build Notes" if k=="ra" else "Website"} ↗</a>')
-            initials={'cal':'31','api':'{ }','ra':'RA','tracker':'▤'}.get(k,'•')
+            initials={'cal':'31','api':'{ }','ra':'A','tracker':'▤'}.get(k,'•')
             entries.append(f'<details id="tool-{k}" class="tool-entry"><summary>{icon(t.mark,initials)}<span class="tool-name"><b>{h(t.title)}</b><span>{h(t.role)}</span></span><span class="state">{h(t.state)}</span><span class="price">{h(t.bill)}</span><span class="expand" aria-hidden="true">+</span></summary><div class="tool-body"><p>{h(t.use)}</p><div class="links">{"".join(cross)}</div></div></details>')
         out.append(f'<section class="tool-group"><h3>{h(name)}</h3>{"".join(entries)}</section>')
     return ''.join(out)
@@ -106,7 +106,7 @@ def workflow(r):
 def pocket(r):
     methods={
         'A':'Claude and my ChatGPT dot (Emmit) research independently. Claude delivers to Google Docs. Emmit verifies the evidence. ChatGPT compares the results with active prospects in my Opportunity Tracker and suggests priorities. I choose whom to approach.',
-        'B':'I read the correspondence and select meeting notes. Relationship Agent surfaces details and possible follow-ups. I weigh whether a note or introduction would be useful and choose what to share.',
+        'B':'I read the correspondence and select meeting notes. Alder surfaces details and possible follow-ups. I weigh whether a note or introduction would be useful and choose what to share.',
         'C':'My ChatGPT dot (Emmit) watches Gmail and Calendar, prepares meeting briefs and checks Granola notes for promises. I confirm the action and timing.',
         'D':'I define the behavior. Codex builds and tests. Claude Code reviews independently, Codex verifies the findings and GitHub holds the evidence.',
         'E':'I develop the argument with ChatGPT, edit in Ulysses and create each post’s image with Google Gemini. For Build Notes, I check the draft against the pull request.',
@@ -127,7 +127,7 @@ past=[
  ('GitHub Copilot','Routine PR review scaled back','Review used much of the allowance. Keeping a separate reviewer still made sense, and Claude Code now has that responsibility. The reserve implementation trial is a separate decision.'),
  ('Wispr Flow','Paid plan canceled','I canceled the paid plan in November. Occasional dictation is still an option.'),
  ('n8n and Claude Duet','Deferred','A shared document handled the first cross-platform handoff. A new automation layer or another coordinator would need a specific job the current setup struggles to do.'),
- ('Vercel, Comet and Grok','Possible future tests','I’ll revisit hosting if Relationship Agent outgrows its personal environment. Browser automation and leads from X each need a real assignment and evidence of value.')]
+ ('Vercel, Comet and Grok','Possible future tests','I’ll revisit hosting if Alder outgrows its personal environment. Browser automation and leads from X each need a real assignment and evidence of value.')]
 def tiles():
     cards=[]
     for state,name,job,copy,tool in bench:
