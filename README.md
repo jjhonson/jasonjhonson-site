@@ -15,7 +15,7 @@ Built for people who want to understand Jason's experience and point of view, in
 - [Notes](https://notes.jasonjhonson.com/) is the publishing home for essays and exploratory Build Notes, managed separately in Ghost.
 - [Designed Scale](https://designedscale.com/) explains Jason's independent strategy and commercial advisory work.
 - [LinkedIn](https://www.linkedin.com/in/jasonjhonson/) carries the full career history and helps distribute the writing.
-- Linked project repositories show current software experiments, including the Relationship Agent.
+- Linked project repositories show current software experiments, including Alder.
 
 ## Site content
 
